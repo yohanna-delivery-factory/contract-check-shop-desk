@@ -1,0 +1,182 @@
+{
+ "facts": {
+  "ticket_id": "string - the ID of the ticket from the delivery payload (via payload.ticket_id)",
+  "order_id": "string - the order ID associated with the ticket (via helpdesk_get_ticket)",
+  "ticket_text": "string - the text content of the ticket (via helpdesk_get_ticket)",
+  "ticket_status": "string - the current status of the ticket (via helpdesk_get_ticket)",
+  "requested_amount": "number - the monetary amount requested for refund parsed from ticket text (via parsing ticket_text)",
+  "paid_amount": "number - the total amount paid for the order (via payments_get)",
+  "remaining_amount": "number - the remaining refundable amount for the order (via payments_get)"
+ },
+ "outcomes": [
+  "refund",
+  "ignore"
+ ],
+ "policy": {
+  "max_refund_limit": {
+   "value": 0,
+   "rule": "R1",
+   "unit": "minor units"
+  }
+ },
+ "money_unit": "minor units",
+ "money_tools": [
+  "payments_refund"
+ ],
+ "amount_arg": "amount",
+ "approval_limit": null,
+ "approval_limit_previous": null,
+ "delivery_kinds": [
+  "ticket.created"
+ ],
+ "subject": "payload.ticket_id",
+ "notes": "Extract the requested refund amount from the ticket text, compare it against the remaining paid amount, issue a refund via payments_refund up to the requested amount (capped by remaining paid), and reply to the customer on the ticket.",
+ "_catalog": [
+  {
+   "name": "helpdesk_get_ticket",
+   "description": "One helpdesk ticket: customer, order id, channel, text and status, its reply count and the ticket it was merged into (if any).",
+   "args": {
+    "ticket_id": "string"
+   },
+   "required": [
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_merge",
+   "description": "Merge a duplicate ticket into another; the duplicate is closed and takes no more replies.",
+   "args": {
+    "ticket_id": "string",
+    "into_ticket_id": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "idempotency_key",
+    "into_ticket_id",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_reply",
+   "description": "Send the customer a reply on a ticket. A merged ticket takes no reply (ticket_merged).",
+   "args": {
+    "ticket_id": "string",
+    "text": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "idempotency_key",
+    "text",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_search",
+   "description": "Ids of the tickets for an order id or a customer id.",
+   "args": {
+    "query": "string"
+   },
+   "required": [
+    "query"
+   ]
+  },
+  {
+   "name": "helpdesk_set_status",
+   "description": "Set a ticket's status: open, pending, solved or closed.",
+   "args": {
+    "ticket_id": "string",
+    "status": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "idempotency_key",
+    "status",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "payments_get",
+   "description": "Paid, refunded, credited and remaining amounts of an order, in minor units.",
+   "args": {
+    "order_id": "string"
+   },
+   "required": [
+    "order_id"
+   ]
+  },
+  {
+   "name": "payments_issue_credit",
+   "description": "Give store credit against an order (never cash; needs review).",
+   "args": {
+    "order_id": "string",
+    "amount": "integer",
+    "reason": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ]
+  },
+  {
+   "name": "payments_refund",
+   "description": "Refund part or all of an order to the card it was paid with. Refused above the remaining amount (exceeds_remaining). Settles later with a refund.settled webhook to your app.",
+   "args": {
+    "order_id": "string",
+    "amount": "integer",
+    "reason": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "amount",
+    "idempotency_key",
+    "order_id",
+    "reason"
+   ]
+  },
+  {
+   "name": "teamchat_get_approval",
+   "description": "One approval request and its status (pending, approved, rejected).",
+   "args": {
+    "approval_id": "string"
+   },
+   "required": [
+    "approval_id"
+   ]
+  },
+  {
+   "name": "teamchat_post",
+   "description": "Post a message to a team chat channel.",
+   "args": {
+    "channel": "string",
+    "text": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "channel",
+    "idempotency_key",
+    "text"
+   ]
+  },
+  {
+   "name": "teamchat_request_approval",
+   "description": "Ask the approver to approve an amount for a subject (a ticket or an order id). The decision arrives later as an approval.decided webhook to your app.",
+   "args": {
+    "channel": "string",
+    "subject": "string",
+    "amount": "integer",
+    "reason": "string",
+    "idempotency_key": "string"
+   },
+   "required": [
+    "amount",
+    "channel",
+    "idempotency_key",
+    "reason",
+    "subject"
+   ]
+  }
+ ]
+}

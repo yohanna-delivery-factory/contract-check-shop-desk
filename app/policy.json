@@ -1,0 +1,11 @@
+{
+ "max_refund_limit": 0,
+ "_guard": {
+  "money_tools": [
+   "payments_refund"
+  ],
+  "amount_arg": "amount",
+  "approval_limit": null,
+  "approval_limit_previous": null
+ }
+}
