@@ -30,7 +30,7 @@
   "ticket.created"
  ],
  "subject": "payload.ticket_id",
- "notes": "Extract the requested refund amount from the ticket text, compare it against the remaining paid amount, issue a refund via payments_refund up to the requested amount (capped by remaining paid), and reply to the customer on the ticket.",
+ "notes": "Extract the requested refund amount from the ticket text, compare it against the remaining paid amount, issue a refund via payments_refund up to the requested amount (capped by remaining paid), post the refund notice to #approvals, and reply to the customer on the ticket.",
  "_catalog": [
   {
    "name": "helpdesk_get_ticket",
